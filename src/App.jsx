@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Scene from './Scene.jsx'
-import { startMusic, stopMusic, setSound, pop, boing, rattle, fanfare, laugh, LAUGH_MS } from './audio.js'
+import { startMusic, stopMusic, pop, boing, rattle, fanfare, laugh, LAUGH_MS } from './audio.js'
 import { INTRO, ASK, ROASTS, CLICK_ROASTS, HYPE, GIFTS, OFFICE } from './content.js'
 
 const fill = (line, name) => line.replaceAll('{name}', name)
@@ -84,7 +84,6 @@ export default function App() {
   const [step, setStep] = useState('name') // name | ask | yes
   const [name, setName] = useState('')
   const [gender, setGender] = useState(null) // 'girl' | 'boy'
-  const [muted, setMuted] = useState(false)
   const [typing, setTyping] = useState(false)
   const [laughing, setLaughing] = useState(false)
   const [ready, setReady] = useState(false)
@@ -105,21 +104,20 @@ export default function App() {
   const lastGift = useRef(-1)
   const noRef = useRef(null)
   const timers = useRef([])
-  const mutedRef = useRef(false)
-  mutedRef.current = muted
   const played = useRef(false) // Secret Santa gives exactly one try
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
 
   const display = titleCase(name)
 
+  // The carol always plays. Browsers only allow sound after a gesture, so every tap / key press
+  // (re)starts it; startMusic() is a no-op once it is already playing.
   useEffect(() => {
     const go = () => {
-      if (mutedRef.current) return
       startMusic()
       setMusicOn(true)
     }
-    window.addEventListener('pointerdown', go, { once: true })
-    window.addEventListener('keydown', go, { once: true })
+    window.addEventListener('pointerdown', go)
+    window.addEventListener('keydown', go)
     return () => {
       window.removeEventListener('pointerdown', go)
       window.removeEventListener('keydown', go)
@@ -127,17 +125,6 @@ export default function App() {
       stopMusic()
     }
   }, [])
-
-  const toggleMute = () => {
-    if (muted) {
-      setMuted(false)
-      setSound(true)
-      startMusic()
-    } else {
-      setMuted(true)
-      setSound(false)
-    }
-  }
 
   const pickGender = (g) => {
     pop()
@@ -231,19 +218,12 @@ export default function App() {
   }
 
   const yesScale = Math.min(1 + dodges * 0.1, 2)
-  const showMute = step === 'ask' || step === 'yes'
   const mood = step === 'ask' ? 'judge' : step === 'yes' ? (showOffice ? 'office' : 'party') : 'night'
 
   return (
     <>
       <Scene talking={typing} laughing={laughing} mood={mood} />
       {step === 'yes' && burst > 0 && <Confetti key={burst} />}
-
-      {showMute && (
-        <button className="mute" onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'}>
-          {muted ? '🔇' : '🔊'}
-        </button>
-      )}
 
       <main className="stage">
         {step === 'name' && (

@@ -20,35 +20,159 @@ function Sock({ x, y, delay, stripe }) {
   )
 }
 
+// A row of fluffy fur bumps (used for the hat band, cuffs and coat trim).
+function FurRow({ x0, x1, y, step = 11, r = 6.5 }) {
+  const n = Math.round((x1 - x0) / step)
+  return Array.from({ length: n + 1 }, (_, i) => (
+    <circle key={i} cx={x0 + (i * (x1 - x0)) / n} cy={y + (i % 2 ? 1.2 : 0)} r={r + (i % 3) * 0.6} fill="url(#gFur)" />
+  ))
+}
+
 function Santa() {
   return (
     <svg className="santa" viewBox="0 0 220 300" aria-hidden="true">
-      {/* sack of gifts */}
-      <path d="M150 190 C190 170 215 200 205 250 C198 285 150 290 130 270 Z" fill="#8a5a2b" />
-      <path d="M156 196 C170 188 186 188 196 198" stroke="#5e3a17" strokeWidth="5" fill="none" strokeLinecap="round" />
-      <rect x="168" y="168" width="22" height="22" rx="3" fill="#2f7d3a" />
-      <path d="M179 168 V190 M168 179 H190" stroke="#f5c542" strokeWidth="3" />
+      <defs>
+        <linearGradient id="gCoat" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#6e0a16" />
+          <stop offset="0.3" stopColor="#c81d2d" />
+          <stop offset="0.55" stopColor="#e0293a" />
+          <stop offset="0.8" stopColor="#b0172a" />
+          <stop offset="1" stopColor="#650912" />
+        </linearGradient>
+        <radialGradient id="gCoatShade" cx="0.5" cy="0.1" r="0.95">
+          <stop offset="0.45" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.38" />
+        </radialGradient>
+        <radialGradient id="gSkin" cx="0.45" cy="0.38" r="0.72">
+          <stop offset="0" stopColor="#fee4cc" />
+          <stop offset="0.6" stopColor="#f3bb94" />
+          <stop offset="1" stopColor="#d48a67" />
+        </radialGradient>
+        <radialGradient id="gFaceShade" cx="0.5" cy="0.45" r="0.6">
+          <stop offset="0.6" stopColor="#7a3a22" stopOpacity="0" />
+          <stop offset="1" stopColor="#7a3a22" stopOpacity="0.35" />
+        </radialGradient>
+        <radialGradient id="gCheek" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#ff6f73" stopOpacity="0.75" />
+          <stop offset="1" stopColor="#ff6f73" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="gFur" cx="0.5" cy="0.35" r="0.8">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.65" stopColor="#f1f4f9" />
+          <stop offset="1" stopColor="#c3ccd9" />
+        </radialGradient>
+        <radialGradient id="gBeard" cx="0.5" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.6" stopColor="#f2f5f9" />
+          <stop offset="1" stopColor="#bcc6d4" />
+        </radialGradient>
+        <linearGradient id="gHat" x1="0" x2="1" y1="0" y2="0.4">
+          <stop offset="0" stopColor="#7a0c19" />
+          <stop offset="0.35" stopColor="#dd2638" />
+          <stop offset="0.7" stopColor="#b41428" />
+          <stop offset="1" stopColor="#6b0914" />
+        </linearGradient>
+        <linearGradient id="gBelt" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#4a4a4a" />
+          <stop offset="0.3" stopColor="#1a1a1a" />
+          <stop offset="1" stopColor="#0a0a0a" />
+        </linearGradient>
+        <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff3b0" />
+          <stop offset="0.5" stopColor="#e3ac22" />
+          <stop offset="1" stopColor="#8a6208" />
+        </linearGradient>
+        <radialGradient id="gNose" cx="0.4" cy="0.35" r="0.75">
+          <stop offset="0" stopColor="#ffc9b0" />
+          <stop offset="0.6" stopColor="#ee9179" />
+          <stop offset="1" stopColor="#c45f4e" />
+        </radialGradient>
+        <linearGradient id="gSack" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stopColor="#c08547" />
+          <stop offset="1" stopColor="#6f431b" />
+        </linearGradient>
+        <radialGradient id="gGlove" cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#c9d1de" />
+        </radialGradient>
+        <radialGradient id="gIris" cx="0.4" cy="0.35" r="0.7">
+          <stop offset="0" stopColor="#a8d6f7" />
+          <stop offset="0.6" stopColor="#3f86c8" />
+          <stop offset="1" stopColor="#1b4a80" />
+        </radialGradient>
+        <filter id="fSoft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3" />
+        </filter>
+        <filter id="fWisp" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="4" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="4" />
+        </filter>
+      </defs>
 
-      {/* body */}
-      <path d="M40 300 C30 220 55 160 110 160 C165 160 190 220 180 300 Z" fill="#d11a2a" />
-      <path d="M96 160 H124 V300 H96 Z" fill="#fff" />
-      <circle cx="110" cy="190" r="3" fill="#1b1b1b" />
-      <circle cx="110" cy="206" r="3" fill="#1b1b1b" />
+      {/* ground shadow */}
+      <ellipse cx="112" cy="298" rx="80" ry="6" fill="#000" opacity="0.3" filter="url(#fSoft)" />
+
+      {/* sack of gifts */}
+      <g>
+        <path d="M150 192 C192 172 217 202 206 252 C199 286 150 291 130 272 Z" fill="url(#gSack)" />
+        <path d="M168 200 C180 214 182 240 172 262 M190 214 C198 232 196 252 188 268 M152 222 C158 240 156 258 150 272" stroke="#4d2c0f" strokeWidth="2" fill="none" opacity="0.5" />
+        <path d="M150 192 C165 184 182 184 196 194" stroke="#e6c27a" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <rect x="166" y="166" width="24" height="24" rx="3" fill="#2a8a45" />
+        <path d="M178 166 V190 M166 178 H190" stroke="#ffd23f" strokeWidth="3.5" />
+        <path d="M178 166 C172 158 166 162 170 168 M178 166 C184 158 190 162 186 168" stroke="#ffd23f" strokeWidth="2.5" fill="none" />
+        <path d="M196 176 V156 C196 150 204 150 204 156" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M196 170 V174 M196 163 V167 M197 156 L199 151" stroke="#d11a2a" strokeWidth="4" strokeLinecap="round" />
+      </g>
+
+      {/* body / coat */}
+      <path d="M38 300 C28 220 55 160 110 160 C165 160 192 220 182 300 Z" fill="url(#gCoat)" />
+      <path d="M38 300 C28 220 55 160 110 160 C165 160 192 220 182 300 Z" fill="url(#gCoatShade)" />
+      <path d="M62 214 C70 232 66 262 58 292 M158 214 C150 232 154 262 162 292 M80 188 C88 204 88 220 84 230 M140 188 C132 204 132 220 136 230" stroke="#000" strokeOpacity="0.2" strokeWidth="2" fill="none" />
+      {/* white fur front trim */}
+      <rect x="95" y="160" width="30" height="140" fill="url(#gFur)" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <g key={i}>
+          <circle cx="96" cy={168 + i * 11.5} r="6.5" fill="url(#gFur)" />
+          <circle cx="124" cy={171 + i * 11.5} r="6.5" fill="url(#gFur)" />
+        </g>
+      ))}
+      <path d="M110 160 V300" stroke="#b9c3d1" strokeWidth="1.5" opacity="0.7" />
+      {[262, 280].map((y) => (
+        <g key={y}>
+          <circle cx="110" cy={y} r="4" fill="#161616" />
+          <circle cx="108.8" cy={y - 1.2} r="1.3" fill="#fff" opacity="0.7" />
+        </g>
+      ))}
+
+      {/* tie (office mood). The beard is drawn over it */}
+      <g className="acc-tie">
+        <path d="M110 184 l-11 9 l11 8 l11 -8 Z" fill="#1d3f8f" />
+        <path d="M110 199 l-15 31 l15 6 l15 -6 Z" fill="#2a56c2" />
+        <path d="M110 199 l-6 30 M110 199 l6 30" stroke="#6f93ec" strokeWidth="1.4" opacity="0.6" />
+      </g>
+
       {/* belt */}
-      <rect x="40" y="228" width="140" height="22" fill="#1b1b1b" />
-      <rect x="95" y="224" width="30" height="30" rx="4" fill="#f5c542" />
-      <rect x="102" y="231" width="16" height="16" rx="2" fill="#1b1b1b" />
+      <rect x="38" y="228" width="144" height="22" fill="url(#gBelt)" />
+      <path d="M38 231 H182" stroke="#6a6a6a" strokeWidth="1" opacity="0.7" />
+      <path d="M38 245 H182" stroke="#8a8a8a" strokeWidth="1" strokeDasharray="3 3" opacity="0.5" />
+      <rect x="94" y="223" width="32" height="32" rx="5" fill="url(#gGold)" />
+      <rect x="100" y="229" width="20" height="20" rx="3" fill="#161616" />
+      <rect x="103" y="232" width="14" height="14" rx="2" fill="none" stroke="url(#gGold)" strokeWidth="2.2" />
+      <path d="M97 226 L108 226" stroke="#fff" strokeWidth="1.6" opacity="0.7" strokeLinecap="round" />
 
       {/* waving arm */}
       <g className="santa-arm">
-        <path d="M52 190 C20 170 10 130 22 100 C28 86 46 90 44 106 C40 130 56 150 70 168 Z" fill="#d11a2a" />
-        <circle cx="30" cy="92" r="16" fill="#fff" />
-        <circle cx="30" cy="90" r="11" fill="#f9d3b0" />
+        <path d="M52 190 C20 170 10 130 22 100 C28 86 46 90 44 106 C40 130 56 150 70 168 Z" fill="url(#gCoat)" />
+        <path d="M22 100 C14 130 24 160 52 190" stroke="#000" strokeOpacity="0.2" strokeWidth="3" fill="none" />
+        <circle cx="30" cy="92" r="16" fill="url(#gFur)" />
+        <circle cx="30" cy="89" r="11" fill="url(#gGlove)" stroke="#9fabbd" strokeWidth="1.2" />
+        <ellipse cx="39" cy="85" rx="3.6" ry="6.4" fill="url(#gGlove)" stroke="#9fabbd" strokeWidth="1" transform="rotate(25 39 85)" />
+        <path d="M24 94 l3 -4 M29 96 l3 -4 M34 95 l2 -4" stroke="#9fabbd" strokeWidth="1" strokeLinecap="round" />
       </g>
 
       {/* judge pose: arm holding the Nice / Naughty clipboard */}
       <g className="arm-clip">
-        <path d="M58 188 C30 190 12 170 18 140 C20 130 36 132 36 142 C36 160 52 166 72 170 Z" fill="#d11a2a" />
+        <path d="M58 188 C30 190 12 170 18 140 C20 130 36 132 36 142 C36 160 52 166 72 170 Z" fill="url(#gCoat)" />
         <g transform="rotate(-6 30 112)">
           <rect x="6" y="80" width="48" height="62" rx="5" fill="#8a5a2b" />
           <rect x="11" y="88" width="38" height="50" rx="2" fill="#fff8ea" />
@@ -57,75 +181,137 @@ function Santa() {
           <path d="M16 99 l4 4 l7 -8" stroke="#2f7d3a" strokeWidth="3" fill="none" strokeLinecap="round" />
           <path d="M16 119 l7 7 m0 -7 l-7 7" stroke="#d11a2a" strokeWidth="3" strokeLinecap="round" />
         </g>
-        <circle cx="26" cy="142" r="12" fill="#fff" />
-        <circle cx="26" cy="140" r="9" fill="#f9d3b0" />
+        <circle cx="26" cy="142" r="12" fill="url(#gFur)" />
+        <circle cx="26" cy="139" r="9" fill="url(#gGlove)" stroke="#9fabbd" strokeWidth="1.2" />
       </g>
 
       {/* office pose: arm holding a coffee mug */}
       <g className="arm-mug">
-        <path d="M58 188 C30 190 12 170 18 140 C20 130 36 132 36 142 C36 160 52 166 72 170 Z" fill="#d11a2a" />
+        <path d="M58 188 C30 190 12 170 18 140 C20 130 36 132 36 142 C36 160 52 166 72 170 Z" fill="url(#gCoat)" />
         <rect x="12" y="104" width="30" height="30" rx="5" fill="#fff" />
         <path d="M42 112 C54 112 54 128 42 128" stroke="#fff" strokeWidth="5" fill="none" />
         <rect x="12" y="104" width="30" height="8" rx="3" fill="#7a4a21" />
         <path className="steam" d="M20 98 C16 90 24 86 20 78 M30 98 C26 90 34 86 30 78" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.7" />
-        <circle cx="27" cy="140" r="12" fill="#fff" />
-        <circle cx="27" cy="138" r="9" fill="#f9d3b0" />
+        <circle cx="27" cy="140" r="12" fill="url(#gFur)" />
+        <circle cx="27" cy="137" r="9" fill="url(#gGlove)" stroke="#9fabbd" strokeWidth="1.2" />
       </g>
 
-      {/* head */}
-      <circle cx="110" cy="115" r="42" fill="#f9d3b0" />
-      <circle cx="82" cy="122" r="8" fill="#f2907f" opacity="0.55" />
-      <circle cx="138" cy="122" r="8" fill="#f2907f" opacity="0.55" />
+      {/* ears */}
+      <ellipse cx="70" cy="114" rx="5.5" ry="9" fill="url(#gSkin)" />
+      <ellipse cx="150" cy="114" rx="5.5" ry="9" fill="url(#gSkin)" />
+      <path d="M69 108 C66 113 67 118 70 121 M151 108 C154 113 153 118 150 121" stroke="#b9694f" strokeWidth="1.3" fill="none" opacity="0.7" />
+
+      {/* head + face shading */}
+      <ellipse cx="110" cy="112" rx="40" ry="43" fill="url(#gSkin)" />
+      <ellipse cx="110" cy="112" rx="40" ry="43" fill="url(#gFaceShade)" />
+      <circle cx="79" cy="122" r="13" fill="url(#gCheek)" />
+      <circle cx="141" cy="122" r="13" fill="url(#gCheek)" />
+      {/* crow's feet + under-eye bags */}
+      <path d="M72 106 l-6 -2 M72 110 l-6 2 M148 106 l6 -2 M148 110 l6 2" stroke="#9a5a44" strokeWidth="1" opacity="0.45" fill="none" strokeLinecap="round" />
+      <ellipse cx="94" cy="113" rx="8" ry="2.4" fill="#b9694f" opacity="0.22" />
+      <ellipse cx="126" cy="113" rx="8" ry="2.4" fill="#b9694f" opacity="0.22" />
+
+      {/* soft shadow the beard casts on the coat */}
+      <ellipse cx="110" cy="197" rx="40" ry="7" fill="#000" opacity="0.32" filter="url(#fSoft)" />
 
       {/* beard */}
-      <path d="M62 120 C60 190 160 190 158 120 C150 150 70 150 62 120 Z" fill="#fff" />
-      <path d="M62 112 C70 150 150 150 158 112 C140 132 80 132 62 112 Z" fill="#fff" />
+      <g filter="url(#fWisp)">
+        <path
+          d="M57 106 C46 150 62 186 92 199 C102 204 118 204 128 199 C158 186 174 150 163 106 C157 128 149 134 140 132 C128 139 92 139 80 132 C71 134 63 128 57 106 Z"
+          fill="url(#gBeard)"
+        />
+      </g>
+      <path
+        d="M72 140 C66 160 74 180 92 192 M90 142 C88 164 94 184 103 197 M110 143 C110 166 110 184 110 201 M130 142 C132 164 126 184 117 197 M148 140 C154 160 146 180 128 192 M62 124 C58 146 64 164 74 177 M158 124 C162 146 156 164 146 177"
+        stroke="#bcc7d6" strokeWidth="1.4" fill="none" opacity="0.85" strokeLinecap="round"
+      />
+      <path d="M96 150 C94 170 99 186 106 196 M124 150 C126 170 121 186 114 196" stroke="#fff" strokeWidth="2" fill="none" opacity="0.9" strokeLinecap="round" />
+
+      {/* dark pocket of shadow around the mouth */}
+      <ellipse cx="110" cy="150" rx="17" ry="8" fill="#7a2a2a" opacity="0.28" filter="url(#fSoft)" />
 
       {/* mouth: smile when idle, opens and closes while talking */}
-      <path className="mouth-flat" d="M99 150 H121" stroke="#8e0f1c" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <path className="mouth-idle" d="M96 147 Q110 158 124 147" stroke="#8e0f1c" strokeWidth="4" fill="none" strokeLinecap="round" />
+      <path className="mouth-flat" d="M100 150 H120" stroke="#6e121c" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+      <g className="mouth-idle">
+        <path d="M98 148 Q110 160 122 148" stroke="#6e121c" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <path d="M102 151 Q110 158 118 151 Q110 155 102 151 Z" fill="#d9606a" />
+      </g>
       <g className="mouth-talk">
-        <ellipse className="mouth-open" cx="110" cy="149" rx="11" ry="7" fill="#6e0a17" />
-        <ellipse cx="110" cy="154" rx="6" ry="3" fill="#ee6b7a" />
+        <ellipse className="mouth-open" cx="110" cy="151" rx="11" ry="7.5" fill="#5a0a14" />
+        <rect x="102" y="144.5" width="16" height="3.6" rx="1.4" fill="#fff" />
+        <ellipse cx="110" cy="156" rx="6" ry="3" fill="#e46a79" />
       </g>
 
-      {/* moustache + nose */}
-      <path d="M110 128 C100 116 74 120 74 132 C86 140 104 138 110 128 Z" fill="#fff" />
-      <path d="M110 128 C120 116 146 120 146 132 C134 140 116 138 110 128 Z" fill="#fff" />
-      <circle cx="110" cy="122" r="8" fill="#f2a58d" />
+      {/* moustache */}
+      <path
+        d="M110 127 C100 120 86 120 76 127 C68 132 65 141 69 147 C72 140 78 138 86 139 C96 141 106 138 110 133 Z"
+        fill="url(#gBeard)" stroke="#d3dae5" strokeWidth="0.8"
+      />
+      <path
+        d="M110 127 C120 120 134 120 144 127 C152 132 155 141 151 147 C148 140 142 138 134 139 C124 141 114 138 110 133 Z"
+        fill="url(#gBeard)" stroke="#d3dae5" strokeWidth="0.8"
+      />
+      <path d="M106 129 C98 125 88 126 79 132 M106 133 C97 131 87 134 76 140 M114 129 C122 125 132 126 141 132 M114 133 C123 131 133 134 144 140" stroke="#c3cddb" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+
+      {/* nose */}
+      <ellipse cx="110" cy="127.5" rx="7" ry="2" fill="#000" opacity="0.14" />
+      <ellipse cx="110" cy="119" rx="9" ry="8" fill="url(#gNose)" />
+      <ellipse cx="106.5" cy="115.5" rx="3" ry="2" fill="#fff" opacity="0.5" />
 
       {/* eyes */}
       <g className="eye">
-        <circle cx="94" cy="104" r="5" fill="#222" />
-        <circle cx="95.5" cy="102.5" r="1.6" fill="#fff" />
+        <ellipse cx="94" cy="106" rx="7.6" ry="4.7" fill="#fff" stroke="#c9a58f" strokeWidth="0.8" />
+        <circle cx="94" cy="106" r="3.8" fill="url(#gIris)" />
+        <circle cx="94" cy="106" r="1.8" fill="#0b0b0b" />
+        <circle cx="95.4" cy="104.6" r="1.1" fill="#fff" />
+        <path d="M86 105.5 Q94 99.6 102 105.5" stroke="#7b4a38" strokeWidth="1.7" fill="none" strokeLinecap="round" />
       </g>
       <g className="eye">
-        <circle cx="126" cy="104" r="5" fill="#222" />
-        <circle cx="127.5" cy="102.5" r="1.6" fill="#fff" />
+        <ellipse cx="126" cy="106" rx="7.6" ry="4.7" fill="#fff" stroke="#c9a58f" strokeWidth="0.8" />
+        <circle cx="126" cy="106" r="3.8" fill="url(#gIris)" />
+        <circle cx="126" cy="106" r="1.8" fill="#0b0b0b" />
+        <circle cx="127.4" cy="104.6" r="1.1" fill="#fff" />
+        <path d="M118 105.5 Q126 99.6 134 105.5" stroke="#7b4a38" strokeWidth="1.7" fill="none" strokeLinecap="round" />
       </g>
-      <path className="brow brow-l" d="M82 94 Q94 86 106 94" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" />
-      <path className="brow brow-r" d="M114 94 Q126 86 138 94" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" />
+
+      {/* bushy white brows */}
+      <g className="brow brow-l">
+        <path d="M80 99 Q92 90 106 97" stroke="#cfd6e1" strokeWidth="8" fill="none" strokeLinecap="round" />
+        <path d="M80 98 Q92 89 106 96" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" />
+        <path d="M84 95 l-2 -3 M90 92 l-1 -4 M97 92 l0 -4 M103 94 l1 -3" stroke="#e8edf4" strokeWidth="1.6" strokeLinecap="round" />
+      </g>
+      <g className="brow brow-r">
+        <path d="M114 97 Q128 90 140 99" stroke="#cfd6e1" strokeWidth="8" fill="none" strokeLinecap="round" />
+        <path d="M114 96 Q128 89 140 98" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" />
+        <path d="M136 95 l2 -3 M130 92 l1 -4 M123 92 l0 -4 M117 94 l-1 -3" stroke="#e8edf4" strokeWidth="1.6" strokeLinecap="round" />
+      </g>
 
       {/* accessories that appear with the mood */}
-      <g className="acc-tie">
-        <path d="M110 166 l-9 9 l9 8 l9 -8 Z" fill="#1d3f8f" />
-        <path d="M110 183 l-10 40 l10 6 l10 -6 Z" fill="#2a56c2" />
-      </g>
       <g className="acc-glasses" fill="none" stroke="#2a2a2a" strokeWidth="3">
-        <circle cx="94" cy="104" r="12" fill="rgba(255,255,255,0.18)" />
-        <circle cx="126" cy="104" r="12" fill="rgba(255,255,255,0.18)" />
-        <path d="M106 104 H114 M82 102 L72 98 M138 102 L148 98" />
+        <circle cx="94" cy="106" r="12" fill="rgba(255,255,255,0.18)" />
+        <circle cx="126" cy="106" r="12" fill="rgba(255,255,255,0.18)" />
+        <path d="M106 105 H114 M82 103 L72 99 M138 103 L148 99" />
       </g>
       <g className="acc-shades">
-        <path d="M78 98 H142 C142 118 126 118 122 110 C118 106 102 106 98 110 C94 118 78 118 78 98 Z" fill="#111" />
-        <path d="M84 101 L96 101 M118 101 L130 101" stroke="#6b7bd6" strokeWidth="2" strokeLinecap="round" />
+        <path d="M78 100 H142 C142 120 126 120 122 112 C118 108 102 108 98 112 C94 120 78 120 78 100 Z" fill="#111" />
+        <path d="M84 103 L96 103 M118 103 L130 103" stroke="#6b7bd6" strokeWidth="2" strokeLinecap="round" />
       </g>
 
       {/* hat */}
-      <path d="M66 90 C66 40 110 20 150 50 C160 58 170 80 156 92 C130 80 90 80 66 90 Z" fill="#d11a2a" />
-      <rect x="60" y="84" width="104" height="22" rx="11" fill="#fff" />
+      <ellipse cx="110" cy="88" rx="48" ry="4" fill="#000" opacity="0.25" filter="url(#fSoft)" />
+      <path d="M64 70 C60 30 90 10 118 14 C146 18 166 30 168 52 C168 62 164 68 160 72 C130 62 92 62 64 70 Z" fill="url(#gHat)" />
+      <path d="M72 62 C72 38 92 22 116 22" stroke="#ff7a86" strokeWidth="3" fill="none" opacity="0.45" strokeLinecap="round" />
+      <path d="M130 30 C146 38 156 52 156 66 M100 40 C108 48 110 58 108 66" stroke="#000" strokeOpacity="0.2" strokeWidth="2" fill="none" />
+      <rect x="58" y="62" width="104" height="23" rx="11.5" fill="url(#gFur)" />
+      <FurRow x0="64" x1="156" y={63} r={6} />
+      <FurRow x0="64" x1="156" y={84} r={6} />
+      <path d="M66 74 Q110 80 154 74" stroke="#c3ccd9" strokeWidth="1.2" fill="none" opacity="0.8" />
       <g className="pompom">
-        <circle cx="158" cy="54" r="13" fill="#fff" />
+        <circle cx="164" cy="52" r="13" fill="url(#gFur)" />
+        <circle cx="159" cy="47" r="6" fill="#fff" />
+        <circle cx="170" cy="56" r="6" fill="#e6ebf3" />
+        <circle cx="164" cy="60" r="5" fill="#fff" />
+        <circle cx="157" cy="55" r="5" fill="#f1f4f9" />
       </g>
     </svg>
   )
